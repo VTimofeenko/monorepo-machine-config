@@ -55,7 +55,8 @@ let
     in
     mkRule hostName level {
       title = "Host down";
-      expr = ''up{resource="host:${hostName}"} == 0'';
+      # One alert per host, instead of per exporter
+      expr = ''min by (resource, host, alias) (up{resource="host:${hostName}"}) == 0'';
       for = "2m";
       description = "${hostName} is unreachable";
     };
