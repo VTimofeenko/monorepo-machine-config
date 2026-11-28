@@ -39,6 +39,7 @@ let
   dumpScript =
     if localDB then
       ''
+        set -euo pipefail
         ${pkgs.util-linux}/bin/logger "Starting DB dump for ${serviceName}"
         ${lib.getExe pkgs.sudo} -u postgres ${config.services.postgresql.package}/bin/pg_dumpall | ${lib.getExe pkgs.gzip} > "$RUNTIME_DIRECTORY/pg_dumpall.sql.gz"
         ${pkgs.util-linux}/bin/logger "DB dump done"
