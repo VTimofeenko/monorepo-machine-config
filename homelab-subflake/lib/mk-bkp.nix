@@ -41,7 +41,7 @@ let
       ''
         set -euo pipefail
         ${pkgs.util-linux}/bin/logger "Starting DB dump for ${serviceName}"
-        ${lib.getExe pkgs.sudo} -u postgres ${config.services.postgresql.package}/bin/pg_dumpall | ${lib.getExe pkgs.gzip} > "$RUNTIME_DIRECTORY/pg_dumpall.sql.gz"
+        ${lib.getExe pkgs.sudo} -u postgres ${config.services.postgresql.package}/bin/pg_dumpall | ${lib.getExe pkgs.gzip} > "$CACHE_DIRECTORY/pg_dumpall.sql.gz"
         ${pkgs.util-linux}/bin/logger "DB dump done"
       ''
     else
@@ -49,10 +49,14 @@ let
 
   dumpFile = if localDB then "pg_dumpall.sql.gz" else null;
 
+  # CacheDirectory persists across runs; don't leave a plaintext dump lying around
+  cleanupScript =
+    if localDB then ''${pkgs.coreutils}/bin/rm -f "$CACHE_DIRECTORY/${dumpFile}"'' else null;
+
   dynamicFilesFrom =
     let
       listCmds =
-        lib.optional localDB "ls $RUNTIME_DIRECTORY/${dumpFile}"
+        lib.optional localDB "ls $CACHE_DIRECTORY/${dumpFile}"
         ++ lib.optionals (dynamicPaths != null) (dynamicPaths pkgs);
     in
     if listCmds == [ ] then
@@ -84,6 +88,7 @@ in
           inherit dynamicFilesFrom;
 
           backupPrepareCommand = dumpScript;
+          backupCleanupCommand = cleanupScript;
 
           repository = "rest:https://${lib.homelab.getServiceFqdn "restic-server"}/${hostName}/${actualBackupName}";
           package = (
@@ -129,6 +134,7 @@ in
         timerConfig.OnCalendar = schedule;
 
         backupPrepareCommand = dumpScript;
+        backupCleanupCommand = cleanupScript;
 
         # The package override ensures that the service has access to the SSH key
         # when it's running
