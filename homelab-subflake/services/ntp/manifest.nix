@@ -1,4 +1,4 @@
-{ lib, serviceName, ... }:
+{ ... }:
 {
   module = ./service.nix;
 
@@ -13,7 +13,6 @@
     };
   };
 
-  # Custom firewall needed - opens UDP 123 on LAN interface (not backbone-inner)
   firewall = ./non-functional/firewall.nix;
 
   observability = {
