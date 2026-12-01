@@ -1,6 +1,12 @@
 { config, lib, ... }:
 let
-  ownIP = lib.homelab.getOwnIpInNetwork "lan";
+  listens =
+    [
+      "lan"
+      "backbone-inner"
+    ]
+    |> map (net: "listen ${lib.homelab.getOwnIpInNetwork net}:8883 ssl;")
+    |> lib.concatStringsSep "\n";
 in
 {
   age.secrets.ssl-cert = {
@@ -16,7 +22,8 @@ in
     enable = true;
     streamConfig = ''
       server {
-        listen ${ownIP}:8883 ssl; # MQTT over TLS
+        # MQTT over TLS
+        ${listens}
         ssl_certificate ${config.age.secrets.ssl-cert.path};
         ssl_certificate_key ${config.age.secrets.ssl-key.path};
         proxy_pass 127.0.0.1:1883;
