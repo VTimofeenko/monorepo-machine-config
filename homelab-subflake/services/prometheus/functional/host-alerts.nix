@@ -91,6 +91,13 @@ in
                 expr = "abs(node_timex_offset_seconds{${hostSelector}}) > 0.1";
                 description = "System clock is more than 100ms out of sync with NTP";
               })
+              # Offset above stays 0 when the time sync daemon never syncs
+              (mkRule "Warning" {
+                title = "Clock not synchronized";
+                expr = "node_timex_sync_status{${hostSelector}} == 0";
+                for = "1h"; # Boot, laptop resume
+                description = "Time sync daemon has not synchronized the system clock";
+              })
               # TODO: fix `nixos_version_info` metric and re-enable
               # ```
               # (mkRule "Informational" {
