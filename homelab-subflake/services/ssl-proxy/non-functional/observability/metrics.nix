@@ -120,8 +120,9 @@ in
               .upstream_result_type = "5xx_server_error"
             } else if .upstream_status >= 400 {
               .upstream_result_type = "4xx_client_error"
-            } else if .upstream_status >= 200 || (.status == 301 && .upstream_status == 0) || .upstream_status == 101 {
-              # 301 status with 0 upstream means nginx did the redirect
+            } else if .upstream_status >= 200 || .upstream_status == 101 || (includes([301, 302, 307, 308], .status) && .upstream_status == 0) {
+              # Redirect with 0 upstream means nginx did the redirect itself
+              # (e.g. http->https 301, oauth2-proxy login 307)
               .upstream_result_type = "2xx_3xx_success"
             } else {
               # This will catch status 0 or other NGINX-side errors (like 502s)
