@@ -89,6 +89,9 @@
          "~/.local/state/ical-org-export.org"
          "~/org/roam/"
          "~/org/roam/homelab/"))
+ ;; Show refile targets as "#+title/Heading" instead of "<timestamp>-<slug>.org/Heading"
+ ;; (Doom defaults to 'file). Falls back to the file name when there is no title.
+ (setq org-refile-use-outline-path 'title)
 
  ;; Roam files are named <timestamp>-<slug>.org; use the note title as the
  ;; agenda category instead. A :CATEGORY: in the file-level property drawer
