@@ -8,7 +8,6 @@
 */
 {
   apprise-api = { };
-  conventional-commit-helper = { };
   # No tags upstream, tracks the default branch
   dashboard-icons.args = [ "--version=branch" ];
   # Local patches; only worth porting them on minor bumps. The frontend is

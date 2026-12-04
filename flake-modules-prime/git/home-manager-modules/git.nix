@@ -13,7 +13,7 @@ in
   imports = [
     ./impl/lazygit.nix
   ];
-  home.packages = builtins.attrValues { inherit (pkgs) git git-crypt conventional-commit-helper; };
+  home.packages = builtins.attrValues { inherit (pkgs) git git-crypt; };
 
   # Directory where local overrides can be places
   xdg.configFile."git/local.d/.keep".source = builtins.toFile "keep" "";

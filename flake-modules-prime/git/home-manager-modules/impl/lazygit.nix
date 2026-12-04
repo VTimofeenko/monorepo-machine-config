@@ -9,7 +9,31 @@ let
   inherit (config.my-colortheme.semantic.hex) activeFrameBorder inactiveFrameBorder;
   inherit (config.my-colortheme.raw.hex) fg-main;
 
-  conventional-commit-helper = lib.getExe pkgs.conventional-commit-helper;
+  guess-scope = getExe (
+    pkgs.writeShellApplication {
+      name = "git-guess-scope";
+      runtimeInputs = [
+        pkgs.git
+        pkgs.gnused
+        pkgs.coreutils
+        pkgs.gawk
+      ];
+      text = ''
+        git diff --cached --name-only | while IFS= read -r f; do
+          case "$f" in
+            services/*/* | */services/*/*) n=''${f#*services/}; echo "srv:''${n%%/*}" ;;
+            traits/*/* | */traits/*/*) n=''${f#*traits/}; echo "trt:''${n%%/*}" ;;
+            hosts/*/* | */hosts/*/*) n=''${f#*hosts/}; echo "host:''${n%%/*}" ;;
+            flake-modules-prime/*/*) n=''${f#flake-modules-prime/}; echo "mod:''${n%%/*}" ;;
+            *) git log -1 --format=%s -- "$f" | sed -nE 's/^[a-z]+\(([^)]+)\)!?:.*/\1/p' ;;
+          esac
+        done | sort | uniq -c | sort -rn | awk 'NR == 1 { print $2 }'
+      '';
+    }
+  );
+
+  # All scopes used in recent history, most frequent first
+  scope-suggestions = "git log --format=%s -1000 | ${getExe pkgs.gnused} -nE 's/^[a-z]+\\(([^)]+)\\)!?:.*/\\1/p' | sort | uniq -c | sort -rn | ${getExe pkgs.gawk} '{ print $2 }'";
 in
 {
   programs.lazygit = {
@@ -35,7 +59,7 @@ in
       # https://github.com/jesseduffield/lazygit/blob/master/docs/Custom_Command_Keybindings.md
       customCommands = [
         {
-          command = "git commit --message '{{.Form.Type}}{{ if .Form.Scope }}({{ .Form.Scope }}){{ end }}: {{.Form.Message}}'";
+          command = "{{ $scope := \"\" }}{{ if .Form.Scope }}{{ $scope = printf \"(%s)\" .Form.Scope }}{{ end }}git commit --message {{ printf \"%s%s: %s\" .Form.Type $scope .Form.Message | quote }}";
           context = "global";
           description = "Create new conventional commit";
           key = "<c-v>";
@@ -43,19 +67,16 @@ in
           prompts = [
             {
               key = "Type";
-              command = "${conventional-commit-helper} type";
-              filter = "((?P<c_type>[a-z]*):.*)";
-              valueFormat = "{{ .c_type }}";
-              labelFormat = "{{ .group_1 }}";
-              title = "Type of change";
-              type = "menuFromCommand";
+              title = "Type";
+              type = "input";
+              suggestions.command = "printf '%s\\n' feat fix chore refactor docs test ci perf style build revert";
             }
             {
-              initialValue = "";
+              initialValue = "{{ runCommand \"${guess-scope}\" }}";
               key = "Scope";
               title = "Scope";
               type = "input";
-              suggestions.command = "${conventional-commit-helper} scope --json | ${getExe pkgs.jq} -r '.[] | .name '";
+              suggestions.command = scope-suggestions;
             }
             {
               initialValue = "";
