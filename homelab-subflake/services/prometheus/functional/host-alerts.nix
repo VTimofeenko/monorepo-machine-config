@@ -98,14 +98,18 @@ in
                 for = "1h"; # Boot, laptop resume
                 description = "Time sync daemon has not synchronized the system clock";
               })
-              # TODO: fix `nixos_version_info` metric and re-enable
-              # ```
-              # (mkRule "Informational" {
-              #   title = "Dirty NixOS build";
-              #   expr = ''nixos_version_info{${hostSelector}} == 1'';
-              #   description = "Host is running a locally-modified NixOS build";
-              # })
-              # ```
+
+              (mkRule "Warning" {
+                title = "Host not deployed in 2 weeks";
+                expr = "time() - nixos_system_deployed_timestamp_seconds{${hostSelector}} > 14 * 86400";
+                description = "Host has been running the same NixOS generation for over 2 weeks";
+              })
+
+              (mkRule "Warning" {
+                title = "Dirty build for a week";
+                expr = "(time() - nixos_system_deployed_timestamp_seconds{${hostSelector}} > 7 * 86400) and on (resource, host) (nixos_version_info{${hostSelector}} == 1)";
+                description = "Host has been running a locally-modified NixOS build for over a week";
+              })
             ];
           }
         ];

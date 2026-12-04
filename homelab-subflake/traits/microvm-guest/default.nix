@@ -7,6 +7,7 @@
 {
   lib,
   pkgs,
+  config,
   inputs,
   ...
 }:
@@ -110,6 +111,8 @@ in
   # Revert `trait:nix-config` setting
   nix.gc.automatic = lib.mkForce false;
   nix.optimise.automatic = lib.mkForce false;
+  # Without this guests are restarted every time host is deployed which is noisy
+  system.nixos.label = lib.mkForce (lib.removePrefix "." config.system.nixos.versionSuffix);
 
   environment.systemPackages = [
     pkgs.lsof

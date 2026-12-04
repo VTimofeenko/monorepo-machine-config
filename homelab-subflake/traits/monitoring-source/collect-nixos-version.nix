@@ -2,20 +2,27 @@
 {
   systemd = {
     services.prometheus-node-export-nixos-version = {
-      description = "Get the value of nixos-version file for prometheus";
+      description = "Export NixOS deployment information for prometheus";
       script = ''
         cd $RUNTIME_DIRECTORY
+        # `<rev>[-dirty]-<nixpkgs date>.<nixpkgs rev>`, see `trt:nix-config`
         NIXOS_VERSION=$(cat /run/current-system/nixos-version)
-        VERSION_PARSED=(''${NIXOS_VERSION//-/ })
-
-        if [[ ''${VERSION_PARSED[1]} =~ "dirty" ]]; then
+        if [[ $NIXOS_VERSION == *-dirty-* ]]; then
           NIXOS_VERSION_DIRTY=1
         else
           NIXOS_VERSION_DIRTY=0
         fi
 
-        # Strings are not a type in prometheus, so passing this as a label
-        echo "nixos_version_info{version=\"''${VERSION_PARSED[0]}\"} $NIXOS_VERSION_DIRTY" > nixos_version.prom
+        {
+          # Strings are not a type in prometheus, so passing this as a label
+          echo "nixos_version_info{version=\"''${NIXOS_VERSION%%-*}\"} $NIXOS_VERSION_DIRTY"
+          # When the current generation was deployed; a reboot doesn't touch it.
+          # Microvm guests have no system profile and skip this.
+          if PROFILE=$(readlink /nix/var/nix/profiles/system); then
+            echo "nixos_system_deployed_timestamp_seconds $(stat -c %Y "/nix/var/nix/profiles/$PROFILE")"
+          fi
+        } > nixos_version.prom.tmp
+        mv nixos_version.prom.tmp nixos_version.prom
       '';
       path = [ pkgs.coreutils ];
       serviceConfig = {

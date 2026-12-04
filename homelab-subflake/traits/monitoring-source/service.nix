@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, config, ... }:
 let
   inherit (lib) pipe;
   inherit (lib.homelab) getServiceConfig;
@@ -7,6 +7,11 @@ let
 in
 {
   imports = [ ./collect-nixos-version.nix ];
+
+  # Collectors will write here
+  systemd.tmpfiles.rules = [
+    "d /run/node_exporter_text 0755 ${config.systemd.services.prometheus-node-exporter.serviceConfig.User} - -"
+  ];
 
   # lib.mkMerge is effectively here:
   # lib.foldl lib.recursiveUpdate { }
