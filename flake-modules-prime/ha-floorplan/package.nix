@@ -7,16 +7,16 @@
 
 buildNpmPackage rec {
   pname = "ha-floorplan";
-  version = "1.1.4";
+  version = "1.2.0";
 
   src = fetchFromGitHub {
     owner = "ExperienceLovelace";
     repo = "ha-floorplan";
     rev = "v${version}";
-    sha256 = "sha256-qgRLdKpfb7ougengsN6fK7IrzZYBDvdgDSAARno37mM=";
+    sha256 = "sha256-MQs/FVnKNwplh16WRlkh+sHVHfIhYKeExA87QkFDNGw=";
   };
 
-  npmDepsHash = "sha256-WUgoN9pS718+PhTuYVtShQB6VUyBkdWNlswJsImJ6XU=";
+  npmDepsHash = "sha256-sSfXjRT84czTo6UC2cSoSN0CGJMglY6qEaXyZFas9jo=";
 
   installPhase = ''
     mkdir -p $out/ha-floorplan
