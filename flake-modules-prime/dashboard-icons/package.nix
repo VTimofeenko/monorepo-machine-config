@@ -4,13 +4,13 @@
 }:
 stdenv.mkDerivation {
   pname = "dashboard-icons";
-  version = "0-unstable-2026-11-16";
+  version = "0-unstable-2026-12-02";
 
   src = fetchFromGitHub {
     owner = "homarr-labs";
     repo = "dashboard-icons";
-    rev = "d4b500dc40a8e1043b1581cabb7208892cf35472";
-    hash = "sha256-1WSSs4VbBFbHGOXPfTcARzvLYYVrFJN3Ec3pxk2I2IA=";
+    rev = "a3b1928ca23eb004d33577c7473474aeb0d58bef";
+    hash = "sha256-wJUMkzuhnFA/KKwZpZwKfjY3Jdj716rAK+0qck+Q85s=";
   };
 
   dontBuild = true;
