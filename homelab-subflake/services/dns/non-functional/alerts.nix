@@ -26,9 +26,9 @@ in
             / sum by (instance) (rate(unbound_answer_rcodes_total{resource="srv:${serviceName}"}[5m]))
           > 0.05
         )
-        and sum by (instance) (increase(unbound_answer_rcodes_total{rcode="SERVFAIL",resource="srv:${serviceName}"}[5m])) > 20
+        and sum by (instance) (increase(unbound_answer_rcodes_total{rcode="SERVFAIL",resource="srv:${serviceName}"}[5m])) > 200
       '';
-      description = "More than 5% (and over 20) of responses in 5m are SERVFAIL. Many names failing = upstreams, one name = a dead domain.";
+      description = "More than 5% (and over 200) of responses in 5m are SERVFAIL. Check WAN/gateway first: both resolvers failing at once = no internet. Otherwise see per-upstream failures.";
       grafanaDashboardId = dashboards.failures;
     }
   ];
