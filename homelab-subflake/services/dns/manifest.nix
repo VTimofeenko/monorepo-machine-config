@@ -40,4 +40,6 @@
   # No storage - stateless service
 
   srvLib = import ./srv-lib.nix { inherit lib; };
+
+  roamNodes = [ "0a204525-c81c-457f-8c24-26cd65803b9d" ];
 }
