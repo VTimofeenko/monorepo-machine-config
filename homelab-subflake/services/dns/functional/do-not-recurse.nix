@@ -5,5 +5,6 @@
   services.unbound.settings.server.local-zone = [
     "local. static"
     "internal. static" # RFC 9476 - reserved for internal use, upstreams often SERVFAIL it
+    "home. static"
   ];
 }
