@@ -42,6 +42,14 @@ in
   ];
   Warning = [
     {
+      title = "Client rate limited";
+      # Sustained only: Apple devices rejoining Wi-Fi burst over the limit for 1-5s
+      # (2026-11-14, 2026-11-21); [2m] + `for` keeps those quiet, a stuck client fires.
+      expr = ''sum by (instance) (rate(unbound_queries_ip_ratelimited_total{resource="srv:${serviceName}"}[2m])) > 1'';
+      for = "5m";
+      description = "A client has been over `ip-ratelimit` for 5+ minutes; most of its queries are dropped. Unbound logs the client when it crosses the limit: `ip_ratelimit exceeded <ip>` in `srv_dns.logs`.";
+    }
+    {
       title = "Slow upstreams";
       expr = ''unbound_recursion_time_seconds_avg{resource="srv:${serviceName}"} > 0.5'';
       description = "Average upstream recursion time exceeds 500ms. Consider switching upstream resolvers.";

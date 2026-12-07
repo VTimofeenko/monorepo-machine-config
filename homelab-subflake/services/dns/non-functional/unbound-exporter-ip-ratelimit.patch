@@ -1,0 +1,29 @@
+--- a/exporter/unbound_exporter.go
++++ b/exporter/unbound_exporter.go
+@@ -112,6 +112,13 @@
+ 			"^thread(\\d+)\\.num\\.queries_cookie_valid$",
+ 		},
+ 		{
++			"queries_ip_ratelimited_total",
++			"Total number of queries dropped by ip-ratelimit.",
++			prometheus.CounterValue,
++			[]string{"thread"},
++			"^thread(\\d+)\\.num\\.queries_ip_ratelimited$",
++		},
++		{
+ 			"memory_caches_bytes",
+ 			"Memory in bytes in use by caches.",
+ 			prometheus.GaugeValue,
+--- a/exporter/exporter_test.go
++++ b/exporter/exporter_test.go
+@@ -34,8 +34,8 @@
+ 	close(ch)
+ 	<-done
+ 
+-	if len(metrics) != 109 {
+-		t.Fatal("expected 109 metrics, got ", len(metrics))
++	if len(metrics) != 112 {
++		t.Fatal("expected 112 metrics, got ", len(metrics))
+ 	}
+ }
+ 

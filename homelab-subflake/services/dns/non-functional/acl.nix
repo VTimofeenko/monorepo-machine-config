@@ -32,4 +32,6 @@ in
         |> map (lib.flip lib.homelab.getHostIpInNetwork "lan")
         |> map (it: "${it}/32 deny")
       );
+
+  services.unbound.settings.server.ip-ratelimit = 480;
 }
