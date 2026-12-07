@@ -15,6 +15,16 @@ let
   inherit (lib.homelab.getManifest "auth-dns") srvLib;
 in
 {
+  # TODO: switch to A records for the proxies' IPs (here and in `metrics-zone.nix`)
+  # before adding a second SSL proxy: one CNAME per (service, proxy) pair means
+  # several CNAMEs for the same name, which is illegal and NSD rejects the zone.
+  assertions = [
+    {
+      assertion = builtins.length (lib.homelab.hosts.getWithService "ssl-proxy") <= 1;
+      message = "auth-dns: srv and metrics zones emit one CNAME per SSL proxy; with more than one proxy they must become A records.";
+    }
+  ];
+
   services.nsd.zones.${zone}.data =
     [
       # Zone header
