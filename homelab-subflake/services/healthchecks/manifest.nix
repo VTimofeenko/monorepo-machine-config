@@ -13,6 +13,10 @@
     # TODO: this URL points to the "mostly backups" project in `healthchecks`. While important, it's not proper "service is up" monitoring.
     metrics.main.path = lib.homelab.getServiceConfig serviceName |> (cfg: cfg.metricsURL);
     alerts.prometheusImpl = ./non-functional/alerts.nix;
+    probes = {
+      enable = true;
+      prometheusImpl = ./non-functional/probes.nix;
+    };
   };
 
   # Backups disabled - FIXME: enable after migration of cerium
