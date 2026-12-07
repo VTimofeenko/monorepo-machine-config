@@ -27,6 +27,11 @@
       units = [ "prometheus-unbound-exporter.service" ];
     };
 
+    probes = {
+      enable = true;
+      prometheusImpl = ./non-functional/probes.nix;
+    };
+
     alerts.prometheusImpl = ./non-functional/alerts.nix;
     logging = {
       impl = ./non-functional/logging.nix;

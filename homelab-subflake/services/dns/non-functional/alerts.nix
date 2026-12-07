@@ -14,6 +14,18 @@ in
       expr = ''absent(unbound_up{resource="srv:${serviceName}"}) or unbound_up{resource="srv:${serviceName}"} == 0'';
       description = "Unbound is not responding. DNS resolution is unavailable.";
     }
+    {
+      title = "Local DNS resolution failing";
+      expr = ''absent(probe_success{resource="srv:${serviceName}",probe="local"}) or probe_success{resource="srv:${serviceName}",probe="local"} == 0'';
+      for = "1m"; # Protect against blip
+      description = "A resolver does not answer for the own zone: the unbound -> NSD path is broken.";
+    }
+    {
+      title = "External DNS resolution failing";
+      expr = ''absent(probe_success{resource="srv:${serviceName}",probe="external"}) or probe_success{resource="srv:${serviceName}",probe="external"} == 0''; # `serve-expired` keeps this green through a WAN outage
+      for = "1m"; # Protect against blip
+      description = "A resolver cannot resolve internet names and has nothing cached.";
+    }
   ];
   Alert = [
     {
