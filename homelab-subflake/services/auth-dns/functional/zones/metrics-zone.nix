@@ -2,15 +2,13 @@
   Creates a zone that will house all metrics for all services.
 
   For each service instance with observability.metrics in its manifest, creates
-  A records pointing to all SSL proxy hosts for redundancy and load balancing.
+  a CNAME to the SSL proxy host's `backbone-inner` name.
 
-  Example (with 2 SSL proxies):
   ```
-    dns-1.metrics.<publicDomain>  IN A  192.168.1.100
-    dns-1.metrics.<publicDomain>  IN A  192.168.1.101
-    dns-2.metrics.<publicDomain>  IN A  192.168.1.100
-    dns-2.metrics.<publicDomain>  IN A  192.168.1.101
+    dns-1.metrics.<publicDomain>  IN CNAME  <host>.backbone-inner.home.arpa.
   ```
+
+  Only valid with a single SSL proxy, see the TODO and assertion in `srv-zone.nix`.
 */
 
 { lib, ... }:
