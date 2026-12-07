@@ -40,6 +40,13 @@ in
             ];
             target_matchers = [ ''resource!="${gatewayResource}"'' ];
           }
+          {
+            source_matchers = [
+              ''alertname="WANIsDown"''  # TODO: add alerts as attrsets in nix so there is no weird string marshalling
+              ''resource="srv:gateway"''
+            ];
+            target_matchers = [ ''resource!="srv:gateway"'' ];
+          }
         ];
       }
     ]
