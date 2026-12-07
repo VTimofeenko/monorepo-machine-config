@@ -7,10 +7,6 @@
   Also sets up a mapping between hostnames and IPs that vector does on the fly.
 */
 { config, pkgs, lib, ... }:
-let
-
-  loggingConfig = lib.homelab.getServiceLogging "dns";
-in
 {
   services = {
     unbound = {

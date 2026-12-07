@@ -13,21 +13,6 @@ rec {
   inherit mkRecord mkARecord mkCNAMERecord mkPTRRecord;
 
   /**
-    Get nameserver IPs for zone SOA/NS records.
-
-    Returns IPs of DNS (Unbound) service instances, since that's what clients query.
-    `auth-dns` (NSD) is localhost-only and not directly accessible to clients.
-    Returns list of IPs (e.g., ["192.168.1.1", "192.168.1.2"])
-  */
-  getNameserverIPs =
-    { lib }:
-    lib.homelab.services.getAll
-    |> lib.filterAttrs (_name: svcData: (svcData.moduleName or _name) == "dns")
-    |> lib.attrNames
-    |> map lib.homelab.getServiceInnerIP
-    |> lib.take 2; # Typically `ns1` and `ns2`
-
-  /**
     Create base zone configuration with SOA and NS records.
 
     Arguments:
