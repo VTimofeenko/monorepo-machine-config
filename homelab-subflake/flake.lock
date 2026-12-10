@@ -135,11 +135,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1795989810,
-        "narHash": "sha256-XaapBXD0a4+UQdtK+7FkZPHG8lWhN3uJEZH3FKID15k=",
+        "lastModified": 1796883156,
+        "narHash": "sha256-Ryfk142RU0AAs4jR5prJHjs7l0Rv0v/uLbO3U1WwhQA=",
         "ref": "refs/heads/master",
-        "rev": "791279263ef8b8895315c7cb441ec7e2c1b21fa0",
-        "revCount": 265,
+        "rev": "9a01a354a19476ebb6c27be173c29debd74f6388",
+        "revCount": 270,
         "type": "git",
         "url": "ssh://gitea@gitea.srv.vtimofeenko.com/homelab/private-data-flake.git"
       },
@@ -893,11 +893,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1796436470,
-        "narHash": "sha256-vwzc6hSqemGOBR2kP55nXaqmc0ru+NNnugchrdYxX1Q=",
+        "lastModified": 1796684309,
+        "narHash": "sha256-6Hlqbd1ZC70JM2dCYbwKt5ERY0mtYLqpAzlz9+gI4Ag=",
         "ref": "refs/heads/master",
-        "rev": "9d39dfc2c8d1178f7fb155a1a32bc1a3d4f2c17e",
-        "revCount": 546,
+        "rev": "5458e406d1d85cd7ebf1245b6e45fd23b7640b0f",
+        "revCount": 551,
         "type": "git",
         "url": "ssh://gitea@gitea.srv.vtimofeenko.com/homelab/private-modules.git"
       },
