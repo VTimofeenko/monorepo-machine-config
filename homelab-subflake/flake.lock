@@ -893,11 +893,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1796684309,
-        "narHash": "sha256-6Hlqbd1ZC70JM2dCYbwKt5ERY0mtYLqpAzlz9+gI4Ag=",
+        "lastModified": 1796923338,
+        "narHash": "sha256-W+Xe0bPUjzBaJnn+DkMpSEKE9Uozfs1ssJyipSl4rYs=",
         "ref": "refs/heads/master",
-        "rev": "5458e406d1d85cd7ebf1245b6e45fd23b7640b0f",
-        "revCount": 551,
+        "rev": "ede1b78d1f7ac1d3b007a69ae8f98a814bff8f34",
+        "revCount": 554,
         "type": "git",
         "url": "ssh://gitea@gitea.srv.vtimofeenko.com/homelab/private-modules.git"
       },
