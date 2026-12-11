@@ -7,27 +7,39 @@
 1. **Construct NixOS configuration** for the host where the service runs
 2. **Expose metadata** for other services to consume (SSL config, metrics endpoints, dashboard links, etc.)
 
-Manifests are functions that take `serviceName` as an argument and return an
-attrset. The `default` attribute is auto-assembled from other fields,
-eliminating manual module list maintenance.
+Manifests are Nix modules evaluated with `lib.evalModules` against the schema
+in `lib/manifest-options.nix`, with `serviceName` passed as a `specialArg`. The
+`default` attribute is auto-assembled from other fields, eliminating manual
+module list maintenance.
 
 ## Function Signature
 
 ```nix
 # homelab-subflake/services/myservice/manifest.nix
-serviceName: {
+{ serviceName, ... }:
+{
   # ... manifest fields
 }
 ```
 
-The `serviceName` argument is extracted from the service directory path by the
-homelab flake's discovery mechanism. It may be consumed as a top-level argument
-by the implementation module.
+The argument is a module argument set, **not** a bare `serviceName` string:
+writing `serviceName: { ... }` binds the whole argument set to `serviceName`,
+and anything that uses it as a string fails with "expected a string but found
+a set". Use `_:` when the manifest doesn't need it.
+
+`serviceName` is the service directory name. It may be consumed as a top-level
+argument by the implementation module.
+
+A service can have a public and a private manifest
+(`homelab-subflake/services/<name>/` and `private-modules/services/<name>/`).
+Both are modules in the same evaluation, so they merge with normal module
+semantics (lists concatenate).
 
 ## Schema
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   # Core service module (optional)
   # Can be omitted for stub services (services existing only for side-effects)
   # When data-flake declares moduleName = "stub", this field is ignored.
@@ -190,7 +202,8 @@ Manifests support three levels of customization:
 Define endpoints and data; everything else is auto-generated.
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./service.nix;
 
   endpoints.web = { port = 3000; protocol = "https"; };
@@ -227,7 +240,8 @@ In practice this means that:
 Use `extraConfig` or provide single override.
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./nextcloud.nix;
 
   endpoints.web = {
@@ -254,7 +268,8 @@ serviceName: {
 Or override firewall for non-standard networking:
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./kea.nix;
 
   endpoints = {
@@ -273,7 +288,8 @@ serviceName: {
 Provide complete custom implementations.
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./keycloak.nix;
 
   endpoints.web = { port = 8080; protocol = "https"; };
@@ -298,7 +314,8 @@ serviceName: {
 ### Standard Web Service
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./actual.nix;
 
   endpoints.web = { port = 3001; protocol = "https"; };
@@ -324,7 +341,8 @@ serviceName: {
 ### Multi-Endpoint Service
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./gitea.nix;
 
   endpoints = {
@@ -349,7 +367,8 @@ serviceName: {
 ### TCP Service with Separate Exporter
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./postgresql.nix;
 
   endpoints = {
@@ -374,7 +393,8 @@ serviceName: {
 ### Service with No Endpoints
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./ddns-updater.nix;
   # No endpoints - just systemd timers and side effects
 }
@@ -383,7 +403,8 @@ serviceName: {
 ### Multi-Instance Service (DNS)
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./unbound.nix;
 
   multiInstance = true;  # Signals: dns_1 and dns_2 instances exist
@@ -407,7 +428,8 @@ true`.
 ### Metrics-Only Service
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   module = ./rsync-net-exporter.nix;
 
   endpoints.metrics = { port = 9999; protocol = "tcp"; };
@@ -422,7 +444,8 @@ serviceName: {
 ### Stub Service (Side-effects only)
 
 ```nix
-serviceName: {
+{ serviceName, ... }:
+{
   # No local daemon - module omitted
   # data-flake declares moduleName = "stub" for this service
 
@@ -453,14 +476,14 @@ assembly.
 
 ### Manifest Discovery (Homelab Flake)
 
-The homelab flake discovers services and calls manifests:
+The homelab flake discovers services by directory name and merges their
+manifests (`lib/merge-manifests.nix`):
 
 ```nix
-let
-  serviceName = baseNameOf (toString servicePath);  # "actual" from .../actual
-  manifest = import "${servicePath}/manifest.nix" serviceName;
-in
-manifest
+lib.evalModules {
+  modules = [ manifestOptionsModule publicManifest privateManifest ];  # nulls dropped
+  specialArgs = { inherit serviceName; };  # "actual" from .../actual
+}
 ```
 
 ### Remote Metadata Consumers
@@ -473,7 +496,7 @@ serviceManifests
   |> lib.filterAttrs (_: m: hasHttpsEndpoint m.endpoints)
   |> lib.mapAttrsToList (srvName: m:
     if m ? sslProxyConfig then
-      import m.sslProxyConfig { inherit srvName; }
+      m.sslProxyConfig  # a NixOS module, imported as-is on the proxy host
     else
       auto-generate-nginx-vhost m.endpoints srvName
   )
