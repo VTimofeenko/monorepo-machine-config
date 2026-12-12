@@ -40,4 +40,6 @@
   };
 
   documentation = ./README.md;
+
+  roamNodes = ["0a4df34e-dac3-4293-a2b2-5dab501f95e"];
 }
