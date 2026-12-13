@@ -9,6 +9,15 @@
 
   endpointsConfig = import ./non-functional/endpoints-config.nix;
 
+  observability = {
+    alerts.prometheusImpl = ./non-functional/alerts.nix;
+    probes = {
+      enable = true;
+      impl = ./non-functional/probes;
+      prometheusImpl = ./non-functional/probes/prometheus.nix;
+    };
+  };
+
   # Attachments, sends and the JWT signing key; vault data lives in Postgres
   # Module uses the legacy `bitwarden_rs` dir name on stateVersion < 24.11.
   # Both listed: restic skips a missing path, fails only if all are missing.
