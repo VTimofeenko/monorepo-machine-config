@@ -46,7 +46,7 @@ in
       camera = {
         internal = "paxx12";
         usb = "none";
-        rtsp = false;
+        rtsp = true;
       };
       remote_access = {
         ssh = true;
@@ -74,6 +74,27 @@ in
           "*://localhost:*"
           "https://${getServiceFqdn "snapmaker"}"
         ];
+      };
+    };
+
+    # Publishes print state to the broker for HA, which switches the
+    # frigate-indoors camera. Snapmaker's fork ignores `instance_name`, the
+    # prefix is always `moonraker/`:
+    # - `moonraker/klipper/state/print_stats/state`: {"eventtime", "value"},
+    #   retained
+    # - `moonraker/notification`: retained {"server": "online"|"offline"}
+    #   (also the last will), plus every JSON-RPC notification
+    "${managedPrefix}mqtt.cfg" = toCfg {
+      mqtt = {
+        address = getServiceFqdn "mqtt";
+        port = (lib.homelab.getManifest "mqtt").endpoints.mqtt.port;
+        enable_tls = true;
+        client_id = "snapmaker";
+        # The MQTT API skips Moonraker's authorization: with an anonymous
+        # broker anyone could send gcode. Revisit with broker ACLs.
+        enable_moonraker_api = false;
+        publish_split_status = true;
+        status_objects = [ "print_stats=state" ];
       };
     };
 

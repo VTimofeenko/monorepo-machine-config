@@ -15,7 +15,10 @@ let
     relayHostIP = lib.homelab.getOwnIpInNetwork "lan"; # TODO: if moving to balanced SSL proxy, will need to change this
   };
 
-  configDir = printerConfig.files |> lib.mapAttrs (path: pkgs.writeText (baseNameOf path)) |> pkgs.linkFarm "snapmaker-config";
+  configDir =
+    printerConfig.files
+    |> lib.mapAttrs (path: pkgs.writeText (baseNameOf path))
+    |> pkgs.linkFarm "snapmaker-config";
 in
 {
   services.nginx.virtualHosts = {
@@ -28,6 +31,16 @@ in
     };
     snapmaker-relay-metrics.locations."/".proxyPass = "http://${printer.ipAddress}:9101";
   };
+
+  # Plain TCP relay for the camera's RTSP (`camera.rtsp` in printer-config)
+  services.nginx.streamConfig = ''
+    server {
+      listen ${lib.homelab.getOwnIpInNetwork "backbone-inner"}:${
+        (lib.homelab.getManifest srvName).endpoints.rtsp.port |> toString
+      };
+      proxy_pass ${printer.ipAddress}:8554;
+    }
+  '';
 
   /**
     Pushes `printer-config` through Moonraker's file API via the public vhost

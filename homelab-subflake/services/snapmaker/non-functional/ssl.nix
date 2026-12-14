@@ -13,6 +13,9 @@ self.serviceModules.ssl-proxy.srvLib.mkStandardProxyVHost {
   inherit (endpoints.web) port;
   # Moonraker trusts the relay host, so the network position is the auth
   onlyHumans = true;
-  # Multi-color gcode easily goes above the global limit
-  extraConfig = "client_max_body_size 1G;";
+  # TODO: ACL
+  extraConfig = ''
+    # Multi-color gcode easily goes above the global limit
+    client_max_body_size 1G;
+  '';
 }

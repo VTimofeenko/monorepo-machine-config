@@ -2,7 +2,7 @@
 {
   module = ./snapmaker.nix;
 
-  # Both endpoints are nginx relays on the service host towards the printer in
+  # All endpoints are nginx relays on the service host towards the printer in
   # the IoT VLAN. The printer itself is only reachable from this host.
   endpoints = {
     web = {
@@ -13,7 +13,14 @@
       port = 9101;
       protocol = "tcp";
     };
+    # Internal camera's RTSP stream, pulled by frigate-indoors
+    rtsp = {
+      port = 8768;
+      protocol = "tcp";
+    };
   };
+
+  firewall = ./non-functional/firewall.nix;
 
   endpointsConfig = import ./non-functional/endpoints-config.nix;
 
