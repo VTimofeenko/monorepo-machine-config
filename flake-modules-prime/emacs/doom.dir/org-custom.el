@@ -80,15 +80,23 @@
      ;;((lambda () (string= (org-element-property :my_type (org-element-at-point)) "NOTE")))
      ((lambda () ('regexp ":my_type:"))))))
  ;; Directories are re-scanned on every agenda build, so new roam notes show up
- ;; without a refresh. Only top-level files are picked up, so subdirs are listed explicitly.
+ ;; without a refresh. Only top-level files of a directory are picked up, so every
+ ;; roam subdir is listed (collected once at startup; dot dirs like .archive skipped).
+ ;; A brand-new subdir needs an Emacs restart to be picked up.
  (setq org-agenda-files
-       '("inbox.org"
-         "agenda.org"
-         "notes.org"
-         "projects.org"
-         "~/.local/state/ical-org-export.org"
-         "~/org/roam/"
-         "~/org/roam/homelab/"))
+       (let* ((roam (expand-file-name "roam/" org-directory))
+              (visible (lambda (dir) (not (string-prefix-p "." (file-name-nondirectory dir))))))
+         (append
+          '("inbox.org"
+            "agenda.org"
+            "notes.org"
+            "projects.org"
+            "~/.local/state/ical-org-export.org")
+          (cons roam
+                (when (file-directory-p roam)
+                  (seq-filter
+                   (lambda (f) (and (file-directory-p f) (funcall visible f)))
+                   (directory-files-recursively roam "" t visible)))))))
  ;; Show refile targets as "#+title/Heading" instead of "<timestamp>-<slug>.org/Heading"
  ;; (Doom defaults to 'file). Falls back to the file name when there is no title.
  (setq org-refile-use-outline-path 'title)
