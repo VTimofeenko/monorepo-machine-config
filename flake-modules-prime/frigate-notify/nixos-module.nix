@@ -28,6 +28,19 @@ in
           See <https://github.com/0x2142/frigate-notify> for details.
         '';
       };
+
+      secretFiles = lib.mkOption {
+        type = lib.types.attrsOf lib.types.path;
+        default = { };
+        example = {
+          FN_FRIGATE__MQTT__PASSWORD = "/run/secrets/mqtt_password";
+        };
+        description = ''
+          Map of `FN_`-prefixed config env var names to files holding their values.
+          Passed in through systemd credentials (`LoadCredential=`), so files may be root-only.
+          Takes precedence over `settings`.
+        '';
+      };
     };
   };
 
@@ -36,7 +49,10 @@ in
       description = "Frigate Notify Service";
       wantedBy = [ "multi-user.target" ];
 
+      environment = lib.mapAttrs (name: _: "%d/${name}") cfg.secretFiles;
+
       serviceConfig = {
+        LoadCredential = lib.mapAttrsToList (name: path: "${name}:${path}") cfg.secretFiles;
         ExecStart = "${cfg.package}/bin/frigate-notify -c ${format.generate "config.yml" cfg.settings}";
         Restart = "always";
 
