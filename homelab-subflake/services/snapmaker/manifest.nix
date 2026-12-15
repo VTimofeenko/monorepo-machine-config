@@ -18,6 +18,11 @@
       port = 8768;
       protocol = "tcp";
     };
+    # json_exporter over Moonraker's object query, see `state`
+    state-metrics = {
+      port = 8769;
+      protocol = "tcp";
+    };
   };
 
   firewall = ./non-functional/firewall.nix;
@@ -46,6 +51,15 @@
         "directory_info"
       ];
       temperature = mkProbe [ "temperature" ];
+      # Per-toolhead heatsink fans and loaded material, which the printer's
+      # exporter does not cover
+      state = {
+        endpoint = "state-metrics";
+        path =
+          "/probe?target=" + lib.escapeURL (import ./non-functional/state-query.nix { inherit lib; }).url;
+        impl = ./non-functional/state-metrics.nix;
+        units = [ "prometheus-json-exporter.service" ];
+      };
     };
 
   observability.alerts.prometheusImpl = ./non-functional/alerts.nix;
