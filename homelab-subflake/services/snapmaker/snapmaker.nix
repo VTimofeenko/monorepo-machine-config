@@ -21,6 +21,8 @@ let
     |> pkgs.linkFarm "snapmaker-config";
 in
 {
+  imports = [ ./log-tail.nix ];
+
   services.nginx.virtualHosts = {
     snapmaker-relay-web = {
       locations."/" = {

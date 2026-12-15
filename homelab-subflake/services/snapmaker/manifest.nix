@@ -62,6 +62,9 @@
       };
     };
 
+  # The printer's own log files, followed over HTTP (`log-tail.nix`)
+  observability.logging.units = [ "snapmaker-log-tail.service" ];
+
   observability.alerts.prometheusImpl = ./non-functional/alerts.nix;
 
   dashboard = {
