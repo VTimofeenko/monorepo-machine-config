@@ -57,7 +57,7 @@ in
         rtsp = true;
       };
       remote_access = {
-        ssh = true;
+        ssh = false;
         vpn = "none";
         cloud = "none";
       };
