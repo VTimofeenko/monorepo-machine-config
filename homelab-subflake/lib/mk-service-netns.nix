@@ -19,6 +19,9 @@
   serviceName,
   # systemd units to move into the namespace
   units ? [ serviceName ],
+  # Sources (IPs/CIDRs) allowed to reach the service's ports, on top of the
+  # SSL proxies. For services clients connect to directly (e.g. mqtt)
+  inboundFrom ? [ ],
 }:
 {
   config,
@@ -94,7 +97,7 @@ let
         iif "lo" accept
         meta l4proto { icmp, ipv6-icmp } accept
         ${lib.optionalString (inboundPorts != [ ]) ''
-          iifname "${netName}" ip saddr { ${lib.concatStringsSep ", " lib.homelab.getSSLProxyIPs} } tcp dport { ${lib.concatStringsSep ", " inboundPorts} } accept
+          iifname "${netName}" ip saddr { ${lib.concatStringsSep ", " (lib.unique (lib.homelab.getSSLProxyIPs ++ inboundFrom))} } tcp dport { ${lib.concatStringsSep ", " inboundPorts} } accept
         ''}
       }
     }
