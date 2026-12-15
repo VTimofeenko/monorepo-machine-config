@@ -1,8 +1,9 @@
 /**
   Printer-side configuration, as `<path in Moonraker "config" root> = <content>`.
 
-  Pushed by `snapmaker-push`. Moonraker includes managed here are prefixed
-  with `managedPrefix`; stale ones with that prefix get removed on push.
+  Pushed by `snapmaker-push`. Moonraker and Klipper includes managed here
+  are prefixed with one of `managedPrefixes`; stale ones with those prefixes
+  get removed on push.
 */
 { lib, relayHostIP }:
 let
@@ -29,10 +30,17 @@ let
   fluiddUrl = "https://${getServiceFqdn "snapmaker"}";
 
   appriseUrl = key: "apprises://${getServiceFqdn "apprise"}/${key}?version=1";
+  # The firmware auto-includes `extended/{moonraker,klipper}/*.cfg`
   managedPrefix = "extended/moonraker/50-nix-";
+  klipperPrefix = "extended/klipper/50-nix-";
+
+  ledTimeoutMinutes = 15;
 in
 {
-  inherit managedPrefix;
+  managedPrefixes = [
+    managedPrefix
+    klipperPrefix
+  ];
 
   files = {
     # Full replacement of the firmware's file. Options not listed here use the
@@ -128,5 +136,28 @@ in
         body = "{event_args[1].filename}: {event_name} {event_args[1].message} {event_args[1].exception.message|default('')} ${fluiddUrl}";
       };
     };
+
+    # Chamber light off after `ledTimeoutMinutes` on without a print running,
+    # however it was turned on (print hook, screen, Fluidd). Ticks every
+    # minute; a print in progress resets the count.
+    "${klipperPrefix}led-timeout.cfg" = ''
+      [gcode_macro _LED_TIMEOUT]
+      variable_minutes_on: 0
+      gcode:
+          {% set on = printer["led cavity_led"].color_data[0]|sum > 0 %}
+          {% set busy = printer.print_stats.state in ["printing", "paused"] %}
+          {% set n = minutes_on + 1 if on and not busy else 0 %}
+          {% if n >= ${toString ledTimeoutMinutes} %}
+              SET_LED LED=cavity_led RED=0 GREEN=0 BLUE=0 WHITE=0
+              {% set n = 0 %}
+          {% endif %}
+          SET_GCODE_VARIABLE MACRO=_LED_TIMEOUT VARIABLE=minutes_on VALUE={n}
+
+      [delayed_gcode _led_timeout_tick]
+      initial_duration: 60
+      gcode:
+          UPDATE_DELAYED_GCODE ID=_led_timeout_tick DURATION=60
+          _LED_TIMEOUT
+    '';
   };
 }

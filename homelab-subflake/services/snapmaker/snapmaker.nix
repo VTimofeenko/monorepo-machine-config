@@ -96,7 +96,7 @@ in
       done
 
       # Stale managed includes
-      for path in $(api "$base/server/files/list?root=config" | jq -r '.result[].path | select(startswith("${printerConfig.managedPrefix}"))'); do
+      for path in $(api "$base/server/files/list?root=config" | jq -r '.result[].path | select(startswith(${printerConfig.managedPrefixes |> map builtins.toJSON |> lib.concatStringsSep ","}))'); do
         if [ ! -e "$path" ]; then
           echo "Removing stale $path"
           api -o /dev/null -X DELETE "$base/server/files/config/$path"
@@ -113,6 +113,17 @@ in
       elif [ "$need_restart" = 1 ]; then
         echo "Restarting Moonraker"
         api -X POST "$base/firmware-config/api/action/restart-moonraker"
+        # Klipper only rereads its config on its own restart. It also makes
+        # Moonraker publish the MQTT status objects again: their one-off
+        # initial publish is lost if Klipper is ready before the broker
+        # connection, which is the case on a Moonraker-only restart.
+        for _ in $(seq 60); do
+          sleep 2
+          [ "$(api "$base/server/info" 2>/dev/null | jq -r .result.klippy_connected)" = true ] && break
+        done
+        sleep 5
+        echo "Restarting Klipper"
+        api -o /dev/null -X POST "$base/printer/restart"
       else
         echo "Printer config is up to date"
       fi
