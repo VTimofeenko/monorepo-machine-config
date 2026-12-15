@@ -9,13 +9,13 @@
 
 buildGoModule rec {
   pname = "frigate-notify";
-  version = "0.5.4";
+  version = "0.5.5";
 
   src = fetchFromGitHub {
     owner = "VTimofeenko";
     repo = pname;
-    rev = "10430798fd19a383af3fc19905e5ebd36632f318";
-    hash = "sha256-fsjtFFxW0UBqSJILxuSUar7xWAK8GzAnd/LlKrkmKyg=";
+    rev = "1c5f6bb92e4c3df5ce3931534397812686bd080a";
+    hash = "sha256-zuBffLXhiIswl+zyV9nBsDt6AcVFQB9VA85D5wAQbmw=";
   };
 
   vendorHash = "sha256-rS4g6N9GVgGiV1pdJzH0rnOPhgF46ewOAX6oVG4Zoqs=";
