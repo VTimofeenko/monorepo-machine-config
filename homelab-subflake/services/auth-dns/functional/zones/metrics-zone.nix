@@ -8,7 +8,7 @@
     dns-1.metrics.<publicDomain>  IN CNAME  <host>.backbone-inner.home.arpa.
   ```
 
-  Only valid with a single SSL proxy, see the TODO and assertion in `srv-zone.nix`.
+  Only valid with a single SSL proxy, see the TODO and assertion in `./srv/ssl-proxied.nix`.
 */
 
 { lib, ... }:

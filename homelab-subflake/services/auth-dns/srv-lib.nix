@@ -9,8 +9,12 @@ let
   mkPTRRecord = domainName: recordValue: (mkRecord "PTR" domainName (recordValue + "."));
 in
 rec {
-  # Re-export record formatters for internal use
-  inherit mkRecord mkARecord mkCNAMERecord mkPTRRecord;
+  inherit
+    mkRecord
+    mkARecord
+    mkCNAMERecord
+    mkPTRRecord
+    ;
 
   /**
     Create base zone configuration with SOA and NS records.
@@ -47,6 +51,22 @@ rec {
     '';
 
   /**
+    Services that get records in the `srv.*` zone (`./functional/zones/srv/`):
+    all but alien ones.
+  */
+  getSrvZoneServices =
+    lib.homelab.services.getAll |> lib.filterAttrs (_: v: !builtins.elem "alien" v.groups);
+
+  /**
+    `getSrvZoneServices` that are not behind the SSL proxies and are not
+    `nonWeb` (DNS, DHCP, etc.).
+  */
+  getNonProxiedServices =
+    getSrvZoneServices
+    |> lib.filterAttrs (_: v: !builtins.elem "nonWeb" v.groups)
+    |> lib.filterAttrs (_: v: !v.centralSSL);
+
+  /**
     Returns a list of forward zones that `auth-dns` manages
 
     Note: Reverse zones (in-addr.arpa) are handled separately via getReverseZones.
@@ -81,9 +101,7 @@ rec {
       # Get all network subnets and convert to reverse format
       # e.g., "192.168.1" -> "1.168.192"
       subnetsInArpa =
-        lib.homelab.networks.getAll
-        |> lib.mapAttrsToList (_: net: net.subnet)
-        |> map splitReverseJoin;
+        lib.homelab.networks.getAll |> lib.mapAttrsToList (_: net: net.subnet) |> map splitReverseJoin;
 
       # Create specific reverse zones for each network
       # e.g., "1.168.192.in-addr.arpa."
@@ -93,7 +111,8 @@ rec {
       parentZones =
         subnetsInArpa
         |> map (lib.splitString ".")
-        |> map (parts:
+        |> map (
+          parts:
           if (lib.elemAt parts 1) == "168" && (lib.elemAt parts 2) == "192" then
             "168.192.in-addr.arpa."
           else if (lib.last parts) == "10" then
