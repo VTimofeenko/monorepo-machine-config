@@ -403,6 +403,34 @@ in
       description = "Database configuration";
     };
 
+    acl = mkOption {
+      type = types.attrsOf (
+        types.submodule {
+          options = {
+            impl = mkOption {
+              type = types.nullOr types.path;
+              default = null;
+              description = "NixOS module on this service's host: client side (credentials, connection)";
+            };
+            remote = mkOption {
+              type = types.anything;
+              default = null;
+              description = ''
+                What the target service should know about this service's ACL. Can be anything;
+                meant to be interpreted by the target service.'';
+            };
+          };
+        }
+      );
+      default = { };
+      example = lib.literalExpression ''
+        {
+          mqtt.remote = [ { topic = "frigate/#"; access = "readwrite"; } ];
+        }
+      '';
+      description = "Access this service needs on other services, keyed by the target service name";
+    };
+
     srvLib = mkOption {
       type = types.nullOr types.anything;
       default = null;

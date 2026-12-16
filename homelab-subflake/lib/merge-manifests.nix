@@ -179,6 +179,7 @@ let
               backupsModules
               (extractImpl (manifestData.storage or { }))
               (extractImpl (manifestData.database or { }))
+              (manifestData.acl |> lib.mapAttrsToList (_: it: it.impl))
             ]
             |> filter (v: v != { } && v != null);
 
