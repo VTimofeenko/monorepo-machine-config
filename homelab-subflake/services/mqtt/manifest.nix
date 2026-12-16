@@ -9,8 +9,6 @@
     protocol = "tcp";
   };
 
-  firewall = ./non-functional/firewall.nix;
-
   observability = {
     logging = {
       impl = ./non-functional/logging.nix;
