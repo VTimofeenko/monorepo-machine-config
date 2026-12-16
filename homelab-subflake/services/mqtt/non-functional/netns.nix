@@ -2,18 +2,19 @@
 let
   inherit (lib.homelab) hosts services isInNetwork;
 
-  # Hosts of today's clients
-  # TODO: derive from `acl.mqtt` in the manifests
-  clientServices = [
-    "mqtt" # vector, `./logging.nix`
-    "home-assistant"
-    "frigate-notify"
-    "frigate"
-    "frigate-indoors"
-    "rethink"
-  ];
+  # Services with `acl.mqtt` (see `../functional/acl.nix`). Their own identity
+  # if they have one
+  clientServiceIPs =
+    lib.homelab.getManifests
+    |> lib.filterAttrs (_: it: it.acl ? mqtt)
+    |> lib.attrNames
+    |> map services.getInnerIP;
+
+  # `./logging.nix`: vector of this host, most likely running outside the netns.
+  ownVectorIP = hosts.getInnerIP (services.get "mqtt").onHost;
 
   # `mqttui`, `deployment-event`
+  # TODO: grab this somehow. Deployer trait?
   myMachines =
     hosts.getAll
     |> lib.filterAttrs (
@@ -27,9 +28,11 @@ in
       serviceName = "mqtt";
       units = [ "mosquitto" ];
       inboundFrom =
-        (clientServices |> map services.get |> map (it: it.onHost)) ++ myMachines
+        clientServiceIPs ++ [ ownVectorIP ] ++ map hosts.getInnerIP myMachines
         |> lib.unique
-        |> map hosts.getInnerIP
+        # Moonraker on the printer itself; `srv:snapmaker` only pushes its config
+        # TODO: grab non-service clients from somewhere. Host group? Host
+        # manifests? Turn service into forward proxy?
         |> (it: it ++ [ (hosts.getIPInNetwork "snapmaker-u1" "iot") ]);
     })
   ];

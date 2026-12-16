@@ -36,5 +36,12 @@
     ];
   };
 
+  acl.mqtt.remote = [
+    {
+      topic = "#";
+      access = "readwrite";
+    }
+  ];
+
   roamNodes = [ "011c96d0-94f0-40e2-b85a-bfb65008a1dc" ];
 }

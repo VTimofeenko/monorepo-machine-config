@@ -78,6 +78,15 @@
     ];
   };
 
+  # Moonraker on the printer. TODO: read `moonraker/api/request` once
+  # `enable_moonraker_api` is on
+  acl.mqtt.remote = [
+    {
+      topic = "moonraker/#";
+      access = "write";
+    }
+  ];
+
   roamNodes = [
     "2b38073b-3e7d-4546-baf0-7207fe0010fb" # Snapmaker U1
   ];

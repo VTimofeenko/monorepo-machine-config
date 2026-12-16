@@ -28,6 +28,18 @@
     ];
   };
 
+  acl.mqtt.remote = [
+    {
+      topic = "rethink/#";
+      access = "readwrite";
+    }
+    # Discovery and HA's birth message
+    {
+      topic = "homeassistant/#";
+      access = "readwrite";
+    }
+  ];
+
   roamNodes = [
     "60b910c5-2360-4c75-bf03-291f45b13606" # rethink
   ];
