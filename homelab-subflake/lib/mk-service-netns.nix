@@ -109,6 +109,14 @@ let
   resolvConf = pkgs.writeText "${nsName}-resolv.conf" (
     dnsServers |> map (it: "nameserver ${it}") |> lib.concatLines
   );
+
+  # This teardown script should work on half-started service and prevent previous namespace
+  # from holding the socket with "Address in use"
+  teardown = pkgs.writeShellScript "${nsName}-netns-teardown" ''
+    ${lib.getExe' pkgs.iproute2 "ip"} -n ${nsName} link del ${netName} 2>/dev/null || true
+    ${lib.getExe' pkgs.iproute2 "ip"} link del ${tmpIfName} 2>/dev/null || true
+    ${lib.getExe' pkgs.iproute2 "ip"} netns del ${nsName} 2>/dev/null || true
+  '';
 in
 {
   systemd.services = {
@@ -124,12 +132,10 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "${lib.getExe' pkgs.iproute2 "ip"} netns del ${nsName}";
+        ExecStopPost = teardown;
       };
       script = ''
-        # Leftovers from an unclean stop
-        ip netns del ${nsName} 2>/dev/null || true
-        ip link del ${tmpIfName} 2>/dev/null || true
+        ${teardown}
 
         ip netns add ${nsName}
         ip link add ${tmpIfName} type wireguard
