@@ -63,6 +63,9 @@ in
     })
   );
 
+  # For logging & alerting
+  services.mosquitto.logType = [ "all" ];
+
   services.mosquitto.listeners = [
     {
       port = (lib.homelab.getManifest "mqtt").endpoints.mqtt.port;
